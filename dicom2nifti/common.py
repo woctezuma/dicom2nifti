@@ -536,7 +536,7 @@ def do_scaling(data, rescale_slope, rescale_intercept, private_scale_slope=1.0, 
         data = data.astype(numpy.float32)
     else:
         # Determine required range
-        minimum_required, maximum_required = data.min(), data.max()
+        minimum_required, maximum_required = int(data.min()), int(data.max())
         minimum_required = min([minimum_required, minimum_required * rescale_slope + rescale_intercept,
                                 maximum_required * rescale_slope + rescale_intercept])
         maximum_required = max([maximum_required, minimum_required * rescale_slope + rescale_intercept,

@@ -29,7 +29,13 @@ pip:
    pip install dicom2nifti
 
 To support compressed dicom formats (JPEG, JPEG2000) we use GDCM in combination with pydicom.
-Please install gdcm as required. https://pydicom.github.io/pydicom/stable/tutorials/installation.html
+Install it as an optional dependency:
+
+.. code-block:: bash
+
+   pip install dicom2nifti[gdcm]
+
+See the pydicom installation guide for details: https://pydicom.github.io/pydicom/stable/tutorials/installation.html
 
 ---------------
  Updating
@@ -206,5 +212,47 @@ Anyone willing to share DTI and/or fMRI dicom form Hitachi scanners please conta
  Unsupported data
 ------------------
 If you encounter unsupported data you can help the development of dicom2nifti by providing a dataset. This dataset should be anonymised (but leave as much of the private fields as possible).
+
+-----
+ FAQ
+-----
+
+Why is my conversion skipped with "Skipping" in the logs?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Files that are not valid imaging DICOMs (missing ``SeriesInstanceUID``, ``InstanceNumber``,
+``ImageOrientationPatient`` or ``ImagePositionPatient``) are skipped automatically.
+Check that your files are proper DICOM images and not e.g. DICOMDIR, structured reports or screenshots.
+
+Why does 4D data (DTI/fMRI) fail with "Implicit VR Endian"?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Non-anatomical sequences (DTI, fMRI, ...) are much harder to parse when stored with
+Implicit VR Little Endian transfer syntax. If possible, export your data with Explicit VR
+to avoid conversion issues.
+
+How do I convert gantry tilted CT?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Gantry tilt is validated by default. Disable the orthogonality check and optionally enable
+resampling to produce an orthogonal output:
+
+.. code-block:: bash
+
+   dicom2nifti -G -r -o 1 -p -1000 input_directory output_directory
+
+Can I convert a single 2D slice?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Yes, single-slice conversion is disabled by default (scans with fewer than 4 slices are
+treated as localizers). Use ``-S`` on the command line or
+``dicom2nifti.settings.disable_validate_slicecount()`` in Python.
+
+How do I install GDCM for compressed DICOMs?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Install the optional extra: ``pip install dicom2nifti[gdcm]``. GDCM is only needed for
+JPEG / JPEG2000 compressed pixel data.
+
+Where can I get help?
+^^^^^^^^^^^^^^^^^^^^^
+Open an issue on GitHub: https://github.com/icometrix/dicom2nifti/issues
+When reporting a problem, please include the dicom2nifti version, pydicom version,
+Python version and the full log output.
 
 

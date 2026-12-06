@@ -18,7 +18,7 @@ import tests.test_data as test_data
 
 import dicom2nifti.convert_generic as convert_generic
 from dicom2nifti.common import read_dicom_directory
-from common import is_dicom_file
+from dicom2nifti.common import is_dicom_file
 import dicom2nifti.settings as settings
 from dicom2nifti.exceptions import ConversionError
 from tests.test_tools import assert_compare_nifti, ground_thruth_filenames

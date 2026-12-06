@@ -22,14 +22,17 @@ import dicom2nifti.settings
 logger = logging.getLogger(__name__)
 
 
-def convert_directory(dicom_directory, output_folder, compression=True, reorient=True):
+def convert_directory(dicom_directory: str,
+                      output_folder: str,
+                      compression: bool = True,
+                      reorient: bool = True) -> None:
     """
     This function will order all dicom files by series and order them one by one
 
+    :param dicom_directory: directory with dicom files
+    :param output_folder: folder to write the nifti files to
     :param compression: enable or disable gzip compression
     :param reorient: reorient the dicoms according to LAS orientation
-    :param output_folder: folder to write the nifti files to
-    :param dicom_directory: directory with dicom files
     """
     # sort dicom files by series uid
     dicom_series = {}
