@@ -13,7 +13,7 @@ import unittest
 import nibabel
 import numpy
 
-import convert_generic
+import dicom2nifti.convert_generic as convert_generic
 import tests.test_data as test_data
 
 import dicom2nifti.convert_ge as convert_ge

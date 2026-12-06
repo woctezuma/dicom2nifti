@@ -39,7 +39,14 @@ dependencies = [
 
 [project.optional-dependencies]
 gdcm = ["python-gdcm"]
-test = ["pytest", "pytest-cov"]
+test = [
+    "pytest",
+    "pytest-cov",
+    "pylibjpeg>=2.0",
+    "pylibjpeg-libjpeg>=2.0",
+    "pylibjpeg-openjpeg>=2.0",
+    "pylibjpeg-rle>=2.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/icometrix/dicom2nifti"
