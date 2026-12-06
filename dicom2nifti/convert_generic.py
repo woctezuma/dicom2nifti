@@ -233,6 +233,9 @@ def dicom_to_nifti(dicom_input, output_file):
 
         # validate all the dicom files for correct orientations
         common.validate_slicecount(dicom_input)
+    # sort the dicoms before validating so first/last slice checks are position-based
+    dicom_input = common.sort_dicoms(dicom_input)
+
     if settings.validate_orientation:
         # validate that all slices have the same orientation
         common.validate_orientation(dicom_input)
@@ -249,9 +252,6 @@ def dicom_to_nifti(dicom_input, output_file):
         return four_d_to_nifti(grouped_dicoms, output_file)
 
     del grouped_dicoms
-
-    # sort the dicoms
-    dicom_input = common.sort_dicoms(dicom_input)
 
     # validate slice increment inconsistent
     slice_increment_inconsistent = False
