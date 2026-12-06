@@ -151,7 +151,7 @@ def disable_resampling():
     global resample
     resample = False
 
-def set_resample_padding(padding):
+def set_resample_padding(padding: int) -> None:
     """
     Set the spline interpolation padding
     """
@@ -159,7 +159,7 @@ def set_resample_padding(padding):
     resample_padding = padding
 
 
-def set_resample_spline_interpolation_order(order):
+def set_resample_spline_interpolation_order(order: int) -> None:
     """
     Set the spline interpolation order used during resampling of gantry tilted data
     """

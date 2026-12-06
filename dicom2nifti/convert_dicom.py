@@ -9,6 +9,7 @@ import logging
 import os
 import shutil
 import tempfile
+from typing import Optional
 
 import pydicom
 from pydicom import dcmread
@@ -44,7 +45,9 @@ class Vendor(object):
 
 
 # pylint: enable=w0232, r0903, C0103
-def dicom_series_to_nifti(original_dicom_directory, output_file=None, reorient_nifti=True):
+def dicom_series_to_nifti(original_dicom_directory: str,
+                          output_file: Optional[str] = None,
+                          reorient_nifti: bool = True):
     """ Converts dicom single series (see pydicom) to nifty, mimicking SPM
 
     Examples: See unit test
