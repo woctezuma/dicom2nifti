@@ -12,6 +12,16 @@ import dicom2nifti.settings as settings
 
 logger = logging.getLogger(__name__)
 
+_CLI_SETTINGS = (
+    'validate_slicecount',
+    'validate_orthogonal',
+    'validate_slice_increment',
+    'validate_multiframe_implicit',
+    'resample',
+    'resample_padding',
+    'resample_spline_interpolation_order',
+)
+
 
 def main(args=None):
     handler = logging.StreamHandler(sys.stdout)
@@ -41,7 +51,7 @@ def main(args=None):
                         help='resample gantry tilted data to an orthogonal image or '
                              'inconsistent slice increment data to a uniform image')
 
-    parser.add_argument('-o', '--resample-order', type=int,
+    parser.add_argument('-o', '--resample-order', type=int, choices=range(6),
                         help='order of the spline interpolation used during the resampling '
                              '(0 -> 5) [0 = NN, 1 = LIN, ....]')
 
@@ -72,23 +82,30 @@ def main(args=None):
         parser.print_help()
         return 2
     else:
-        if parsed.allow_gantry_tilting:
-            settings.disable_validate_orthogonal()
-        if parsed.allow_multiframe_implicit:
-            settings.disable_validate_multiframe_implicit()
-        if parsed.allow_single_slice:
-            settings.disable_validate_slicecount()
-        if parsed.resample:
-            settings.enable_resampling()
-        if parsed.resample_order:
-            settings.set_resample_spline_interpolation_order(parsed.resample_order)
-        if parsed.resample_padding:
-            settings.set_resample_padding(parsed.resample_padding)
-        convert_directory.convert_directory(parsed.input_directory,
-                                            parsed.output_directory,
-                                            not parsed.no_compression,
-                                            not parsed.no_reorientation)
-        return 0
+        original_settings = {name: getattr(settings, name) for name in _CLI_SETTINGS}
+        try:
+            if parsed.allow_gantry_tilting:
+                settings.disable_validate_orthogonal()
+            if parsed.allow_inconsistent_slice_increment:
+                settings.disable_validate_slice_increment()
+            if parsed.allow_multiframe_implicit:
+                settings.disable_validate_multiframe_implicit()
+            if parsed.allow_single_slice:
+                settings.disable_validate_slicecount()
+            if parsed.resample:
+                settings.enable_resampling()
+            if parsed.resample_order is not None:
+                settings.set_resample_spline_interpolation_order(parsed.resample_order)
+            if parsed.resample_padding is not None:
+                settings.set_resample_padding(parsed.resample_padding)
+            convert_directory.convert_directory(parsed.input_directory,
+                                                parsed.output_directory,
+                                                not parsed.no_compression,
+                                                not parsed.no_reorientation)
+            return 0
+        finally:
+            for name, value in original_settings.items():
+                setattr(settings, name, value)
 
 
 if __name__ == "__main__":
